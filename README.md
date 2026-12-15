@@ -16,6 +16,7 @@ Bring homebrew spells and items into your D&D 5e world without filling in every 
 | Spell and item import | Yes | Yes | Yes |
 | Updated import window | Yes | Yes | Yes |
 | Automatic spell Activities and Active Effects (requires dnd5e 6.x) | — | — | Yes |
+| Advanced item import, charges, Activities and Active Effects (requires dnd5e 6.x) | — | — | Yes |
 | Optional DAE and Midi-QOL automation (requires dnd5e 6.x) | — | — | Yes |
 
 Foundry v10 and v11 are no longer supported by new releases. DAE and Midi-QOL are optional; neither is required to import spells or items.
@@ -63,9 +64,27 @@ At Higher Levels: The damage increases by 1d10 at 5th, 11th, and 17th level.
 
 When a spell includes a list of classes, the importer also updates a journal named `imported-spells`, with a page for each class and links to the imported spells.
 
-For weapons whose subtype matches an existing SRD weapon, the importer can reuse its base attributes, saving you from entering the weapon data from scratch. You can edit the imported item afterwards.
+### Example magic item
 
-## Automatic Activities and Active Effects
+Use the item name on the first line and its type, rarity and attunement requirements on the next line. For items with several powers, give each power its own heading and paragraph. This helps the importer associate each power with its own activation, cost and effects.
+
+```markdown
+## Ring of Arcane Defense
+
+*Ring, rare (requires attunement)*
+
+This ring has 4 charges and regains all expended charges daily at dawn.
+
+**Protection.** As a bonus action, you can expend 1 charge to gain a +2 bonus to AC for 1 minute.
+
+**Escape.** As an action, you can expend 2 charges to teleport up to 30 feet.
+```
+
+On Foundry v14 with dnd5e 6.x, the importer can recognize the shared charge pool and create separate Activities for these powers. The Protection power can include a temporary Active Effect, while Escape can use the native Teleport Activity when available.
+
+For weapons whose subtype matches an existing SRD weapon, the importer can reuse its base attributes. You can edit the imported item afterwards.
+
+## Automatic spell Activities and Active Effects
 
 On **Foundry v14 with the D&D 5e system 6.x**, the importer also interprets the mechanics in spell descriptions and attempts to configure the spell for use at the table.
 
@@ -80,17 +99,41 @@ Depending on the wording of the spell, this can include:
 
 For example, a spell that deals damage and restrains a creature on a failed saving throw can have both the damage and the Restrained effect configured on its Saving Throw Activity. A spell with delayed damage can instead have a separate Activity to resolve that damage when its stated condition occurs.
 
-### Optional automation
+## Advanced magic item import
+
+On **Foundry v14 with dnd5e 6.x**, the importer also attempts to turn item descriptions into usable equipment and magic items. Earlier supported Foundry versions retain the original item import functionality.
+
+Depending on the wording and type of item, it can configure:
+
+- Item type, rarity, attunement requirements, weight, price and quantity.
+- Base weapons, armor and shields from the compendium appropriate to your world's 2014 or 2024 rules, including existing weapon properties and mastery where available.
+- Native weapon and armor bonuses, additional damage and other equipment properties.
+- Shared charges, limited uses, recovery at dawn or dusk or after rests, and consumption of potions and other consumables.
+- Separate named Activities for item powers, with their own action, bonus action or reaction cost and resource consumption. Supported powers can include attacks, saving throws, healing, damage, checks and teleportation.
+- Casting Activities linked to spells found in the appropriate official spell compendium, with item charge consumption rather than spell slot consumption where recognized.
+- Passive Active Effects for equipment, temporary effects linked to Activities, and selected weapon powers that can be toggled on and off.
+
+The importer does not automatically equip or attune items. Passive effects follow the system's normal equipment and attunement rules. Class-specific attunement restrictions remain in the description for you to check. If a base weapon or armor is ambiguous, or a spell cannot be found, you may need to complete the configuration manually.
+
+Complex powers may appear as Utility Activities containing instructions rather than automatic rolls. For instance, a reaction that reflects an enemy's spell or a teleport that returns you to your original position at the end of a turn may still require manual resolution.
+
+## Optional automation
 
 The importer uses native D&D 5e features whenever possible. If compatible versions of **Dynamic Active Effects (DAE)** and **Midi-QOL** are enabled, selected effects can also expire automatically after events such as an attack, damage taken or a specific skill check.
 
-Without these modules, the spell remains usable with native Activities and Active Effects. Some event-based effects must be resolved or removed manually. Automatic detection of voluntary movement or a provoked opportunity attack is not currently supported.
+For supported item powers, compatible versions of both modules can also automate periodic damage or healing and repeated saving throws with a fixed DC, including removal of an effect on a successful save.
 
-### Review before play
+Without these modules, spells and items remain usable with native Activities and Active Effects. Separate Activities are available for recognized periodic effects that require manual resolution. Avoid using them a second time if Midi-QOL has already resolved the effect automatically.
+
+Automatic detection of voluntary movement or a provoked opportunity attack, complex proximity effects, spell reflection and automatic return teleportation are not currently supported.
+
+## Review before play
 
 Spell descriptions can express the same rule in many different ways, especially in homebrew content. The importer recognizes common patterns, but it cannot interpret every possible mechanic. Always check the generated Activities, damage, scaling, targets and effects before using an imported spell in play. Applying effects to targets, resolving additional attacks or ending concentration may still require manual intervention.
 
-If a spell is not imported correctly, you can adjust it in Foundry or edit its source text and import it again. When reporting an issue, please include the original spell or item block and your Foundry and D&D 5e versions, so the problem can be reproduced.
+For items, also check the base equipment, attack and armor bonuses, charge pool and recovery, each power's consumption and activation, linked spells, and whether effects apply to the wearer or a target. Check any import warnings before using the item in play.
+
+If a spell or item is not imported correctly, you can adjust it in Foundry or edit its source text and import it again. Reimporting does not update copies already on character sheets; replace those copies if needed. When reporting an issue, please include the original spell or item block and your Foundry and D&D 5e versions, so the problem can be reproduced.
 
 ## Acknoledments
 Thanks to [ArcaneRoboBrain](https://foundryvtt.com/community/arcanerobobrain) for the creation of [5e Statblock importer](https://foundryvtt.com/packages/5e-statblock-importer) from which module i've taken code and inspiration.
