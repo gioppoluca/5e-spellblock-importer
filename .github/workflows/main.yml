@@ -155,6 +155,26 @@ jobs:
           tag: ${{ github.event.release.tag_name }}
           body: ${{ github.event.release.body }}
 
+      - name: Publish to FoundryMods
+        run: |
+          curl -X POST https://foundrymods.com/api/public/v1/packages/release_version \
+            -H "Content-Type: application/json" \
+            -H "Authorization: ${{ secrets.FOUNDRYMODS_TOKEN }}" \
+            -d @- <<EOF
+          {
+            "id": "5e-spellblock-importer",
+            "release": {
+              "version": "${{ github.event.release.tag_name }}",
+              "manifest": "https://github.com/${{ github.repository }}/releases/download/${{ github.event.release.tag_name }}/module.json",
+              "notes": "${{ github.event.release.html_url }}",
+              "compatibility": { "minimum": "12", "verified": "14" },
+              "changelog": ${{ toJSON(github.event.release.body) }}
+            }
+          }
+          EOF
+
+
+
       # Autopublish to the Foundry Admin panel
       # - name: FoundryVTT AutoPublish
       #   uses: Varriount/fvtt-autopublish@v2.0.2
@@ -172,7 +192,7 @@ jobs:
           method: "POST"
           headers: '{ "Content-Type": "application/json", "Authorization": "${{ secrets.FOUNDRY_API_TOKEN }}" }'
           accept: 200
-          body: '{"id": "5e-spellblock-importer", "dry-run": false, "release": { "version": "${{ github.event.release.tag_name }}", "manifest": "https://github.com/${{ github.repository }}/releases/download/${{ github.event.release.tag_name }}/module.json", "notes": "https://github.com/${{ github.repository }}/blob/master/CHANGELOG.md", "compatibility": { "minimum": "11", "verified": "14", "maximum": "14" } } }'
+          body: '{"id": "5e-spellblock-importer", "dry-run": false, "release": { "version": "${{ github.event.release.tag_name }}", "manifest": "https://github.com/${{ github.repository }}/releases/download/${{ github.event.release.tag_name }}/module.json", "notes": "https://github.com/${{ github.repository }}/blob/master/CHANGELOG.md", "compatibility": { "minimum": "12", "verified": "14" } } }'
           log-response: true
           timeout: 10000
       - name: "Use response"
