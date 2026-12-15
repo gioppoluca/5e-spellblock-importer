@@ -9,7 +9,7 @@ Bring homebrew spells and items into your D&D 5e world without filling in every 
 
 ## Compatibility
 
-**Version 1.14.0 is the last release supporting Foundry VTT v11.** From the following release onward, Foundry VTT v12 is the minimum supported version. If you are still using v11, keep version 1.14.0 (available from the [release archive](https://github.com/gioppoluca/5e-spellblock-importer/releases)).
+**Version 1.14.1 is the last release supporting Foundry VTT v11.** From the following release onward, Foundry VTT v12 is the minimum supported version. If you are still using v11, keep version 1.14.0 (available from the [release archive](https://github.com/gioppoluca/5e-spellblock-importer/releases)).
 
 | Feature | Foundry v12 | Foundry v13 | Foundry v14 |
 | --- | :---: | :---: | :---: |
