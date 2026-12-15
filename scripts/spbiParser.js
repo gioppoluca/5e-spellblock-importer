@@ -1,3 +1,4 @@
+import { buildItem } from "./spbiItemBuilder.mjs";
 import { supportsActivities, addActivities } from "./spbiActivityBuilder.mjs";
 import { parseSpellRange } from "./spbiActivityParser.mjs";
 import {
@@ -134,6 +135,17 @@ export class spbiParser {
      * Creates the Foundry VTT item.
     */
     static async parseItem(cleaned, selectedFolderId) {
+        if (supportsActivities(game)) {
+            const result = await buildItem(cleaned, selectedFolderId);
+            if (!result) {
+                ui.notifications.warn("5E SPELLBLOCK IMPORTER: Item header not recognized.");
+                return;
+            }
+            const newItem = await Item.create(result.data);
+            for (const warning of result.warnings) ui.notifications.warn(`${result.data.name}: ${warning}`);
+            newItem?.sheet.render({ force: true });
+            return;
+        }
         console.log("in parseItem")
         var lines = cleaned.split("\n"); // split all lines into array
         var itemName = lines.shift(); // read and remove first line

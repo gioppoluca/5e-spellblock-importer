@@ -1,13 +1,13 @@
 // Ordered, explicit allowlist. Unimplemented capabilities always resolve manually.
 export const EFFECT_CAPABILITIES = Object.freeze({
-    condition:['core'], armorClass:['core'], movementBonus:['core'], movementMultiplier:['core'],
+    rollRule:['core'], condition:['core'], armorClass:['core'], movementBonus:['core'], movementMultiplier:['core'],
     movementSpeed:['core'], damageResistance:['core'], damageImmunity:['core'], damageVulnerability:['core'],
     conditionImmunity:['core'], attackBonus:['core'], saveBonus:['core'], checkBonus:['core'],
-    damageBonus:[], maxHP:[], abilityScore:[], sense:['core'], size:[],
-    attackMode:['core'], saveMode:['core'], checkMode:['core'], skillMode:['core'], nextSkill:['midi-dae'], turnExpiry:['core'], timedExpiry:['core'],
+    damageBonus:[], maxHP:['core'], abilityScore:['core'], spellDC:['core'], initiativeBonus:['core'], walkingSpeed:['core'], walkingMultiplier:['core'], sense:['core'], size:[],
+    attackMode:['core'], saveMode:['core'], checkMode:['core'], skillMode:['core'], skillBonus:['core'], abilityRollMode:['core'], nextSkill:['midi-dae'], turnExpiry:['core'], timedExpiry:['core'],
     nextAttack:['midi-dae'], nextWeaponAttack:[], nextHit:['midi-dae'], isAttacked:['midi-dae'], isDamaged:['midi-dae'],
     nextSpell:['midi-dae'], nextReaction:['midi-dae'], nextSave:['midi-dae'], nextSuccessfulSave:['midi-dae'],
-    movementExpiry:['midi-dae'], recurringDamage:[], recurringHealing:[], recurringSave:[],
+    movementExpiry:['midi-dae'], recurringDamage:['midi-dae'], recurringHealing:['midi-dae'], recurringSave:['midi-dae'],
     regionEffect:[], regionDamage:[], voluntaryMovement:[], opportunityAttackProvoked:[],
     opportunityAttackMade:[], opportunityAttackHit:[], thirdPartyReaction:[], deferredDamage:[]
 });

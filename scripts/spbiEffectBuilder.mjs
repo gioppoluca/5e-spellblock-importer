@@ -4,7 +4,7 @@ const attackTypes=['mwak','rwak','msak','rsak'];
 const specialDurations={nextAttack:'1Attack',nextHit:'1Hit',isAttacked:'isAttacked',isDamaged:'isDamaged',
     nextSpell:'1Spell',nextReaction:'1Reaction',nextSave:'isSave',nextSuccessfulSave:'isSaveSuccess',movementExpiry:'isMoved'};
 const movementTypes={flying:'fly',swimming:'swim',climbing:'climb',burrowing:'burrow'};
-const labels={condition:'Condition',armorClass:'Armor Class',movementBonus:'Speed Modifier',movementMultiplier:'Speed Modifier',movementSpeed:'Movement Speed',damageResistance:'Damage Resistance',damageImmunity:'Damage Immunity',damageVulnerability:'Damage Vulnerability',conditionImmunity:'Condition Immunity',sense:'Sense',attackMode:'Attack Roll Modifier',saveMode:'Saving Throw Modifier',checkMode:'Ability Check Modifier',skillMode:'Skill Check Modifier',attackBonus:'Attack Roll Bonus',saveBonus:'Saving Throw Bonus',checkBonus:'Ability Check Bonus'};
+const labels={rollRule:'Roll Modifier',condition:'Condition',armorClass:'Armor Class',movementBonus:'Speed Modifier',movementMultiplier:'Speed Modifier',movementSpeed:'Movement Speed',damageResistance:'Damage Resistance',damageImmunity:'Damage Immunity',damageVulnerability:'Damage Vulnerability',conditionImmunity:'Condition Immunity',sense:'Sense',attackMode:'Attack Roll Modifier',saveMode:'Saving Throw Modifier',checkMode:'Ability Check Modifier',skillMode:'Skill Check Modifier',attackBonus:'Attack Roll Bonus',saveBonus:'Saving Throw Bonus',checkBonus:'Ability Check Bonus'};
 const escapeHTML=text=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 function coreChanges(effect) {
@@ -12,6 +12,18 @@ function coreChanges(effect) {
     const add=(key,value=effect.value)=>[change(key,'add',value)];
     switch (effect.type) {
         case 'condition': return [];
+        case 'rollRule': {
+            const keys={range:'roll.attack.type',classification:'roll.attack.classification',damageType:'roll.damage.type',ability:'roll.ability'};
+            const filters=Object.entries(effect.filter).map(([key,v])=>({k:keys[key],v}));
+            if (!filters.length || filters.some(f=>!f.k)) return [];
+            return [{key:effect.category,type:`dnd5e.${effect.rule}`,value:effect.rule==='advantage' && effect.value===1?'+1':String(effect.value),conditions:JSON.stringify(filters.length===1?filters[0]:{o:'AND',v:filters})}];
+        }
+        case 'abilityScore': return [change(`system.abilities.${effect.ability}.value`,effect.operation,effect.value)];
+        case 'maxHP': return add('system.attributes.hp.bonuses.overall');
+        case 'spellDC': return add('system.bonuses.spell.dc');
+        case 'initiativeBonus': return add('system.attributes.init.roll.bonus');
+        case 'walkingSpeed': return add('system.attributes.movement.speeds.walk');
+        case 'walkingMultiplier': return [change('system.attributes.movement.speeds.walk','multiply',effect.value)];
         case 'armorClass': return add('system.attributes.ac.bonus');
         case 'movementBonus': return add('system.attributes.movement.bonus');
         case 'movementMultiplier': return [change('system.attributes.movement.multiplier','multiply',effect.value)];
@@ -21,9 +33,10 @@ function coreChanges(effect) {
         case 'damageVulnerability': return add('system.traits.dv.value',effect.damageType);
         case 'conditionImmunity': return add('system.traits.ci.value',effect.condition);
         case 'sense': return [change(`system.attributes.senses.ranges.${effect.sense}`,'upgrade',effect.value)];
-        case 'attackMode': case 'attackBonus': return attackTypes.filter(t=>effect.attackType!=='weapon' || t.endsWith('wak')).map(t=>change(`system.rolls.attack.${t}.${effect.type==='attackMode'?'mode':'bonus'}`,'add',effect.value));
+        case 'attackMode': case 'attackBonus': return attackTypes.filter(t=>(effect.attackType!=='weapon' || t.endsWith('wak')) && (effect.attackType!=='spell' || t.endsWith('sak'))).map(t=>change(`system.rolls.attack.${t}.${effect.type==='attackMode'?'mode':'bonus'}`,'add',effect.value));
         case 'saveMode': case 'saveBonus': return add(`system.rolls.ability.save.${effect.type==='saveMode'?'mode':'bonus'}`);
-        case 'skillMode': return effect.skills.map(skill=>change(`system.skills.${skill}.roll.mode`,'add',effect.value));
+        case 'skillMode': case 'skillBonus': return effect.skills.map(skill=>change(`system.skills.${skill}.roll.${effect.type==='skillMode'?'mode':'bonus'}`,'add',effect.value));
+        case 'abilityRollMode': return add(`system.abilities.${effect.ability}.${effect.roll}.roll.mode`);
         case 'checkMode': case 'checkBonus': return add(`system.rolls.ability.check.${effect.type==='checkMode'?'mode':'bonus'}`);
         default: return [];
     }
@@ -71,4 +84,22 @@ export function protectDeferredActivities(entries, capabilities) {
         }
         if (!hasImmediateSecondary && !action.secondary && schema?.otherActivityId) activity.otherActivityId='none';
     }
+}
+
+// Passive item changes use the same native mapping as spell effects, but transfer
+// to the wearer and remain subject to the item's equipment and attunement gates.
+export function buildPassiveEffect(item, group, capabilities, randomID, magical, inherited=[]) {
+    const changes = group.effects.filter(effect=>resolveCapability(effect.type,capabilities)==='core').flatMap(coreChanges);
+    const seen = new Set(inherited.filter(e=>e.transfer && !e.disabled).flatMap(e=>e.system?.changes || []).map(c=>JSON.stringify([c.key,c.type,String(c.value),c.conditions || ""])));
+    const unique = changes.filter(c=>{
+        const key=JSON.stringify([c.key,c.type,String(c.value),c.conditions || ""]);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+    if (!unique.length) return null;
+    return {_id:randomID(),type:'base',name:group.name?`${item.name}: ${group.name}`:`${item.name}: Passive Effects`,
+        img:item.img || 'icons/svg/aura.svg',transfer:true,disabled:false,
+        system:{magical,changes:unique.map(c=>({...c,_id:randomID()}))},
+        statuses:[],description:`<p>${escapeHTML(group.text)}</p>`};
 }
