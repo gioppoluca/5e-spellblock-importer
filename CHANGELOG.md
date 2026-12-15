@@ -1,4 +1,10 @@
 
+## [1.14.2] - 2026-12-15
+### :sparkles: New Features
+- [`3a08be2`](https://github.com/gioppoluca/5e-spellblock-importer/commit/3a08be290e5cd9e6a171de1af45ef1851ef87606) - applicationv2, new activity management *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+- [`8e43127`](https://github.com/gioppoluca/5e-spellblock-importer/commit/8e431271b9d11715436cd80a0c58340117c192f6) - better item import *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+
+
 ## [1.14.0] - 2026-04-18
 ### :sparkles: New Features
 - [`ae51d13`](https://github.com/gioppoluca/5e-spellblock-importer/commit/ae51d13c2ae3f415f69f66a38708af2bf1c2e640) - v14 *(commit by [@gioppoluca](https://github.com/gioppoluca))*
@@ -85,3 +91,4 @@
 [1.13.0]: https://github.com/gioppoluca/5e-spellblock-importer/compare/1.4.0...1.13.0
 [1.13.1]: https://github.com/gioppoluca/5e-spellblock-importer/compare/1.13.0...1.13.1
 [1.14.0]: https://github.com/gioppoluca/5e-spellblock-importer/compare/1.13.2...1.14.0
+[1.14.2]: https://github.com/gioppoluca/5e-spellblock-importer/compare/1.14.1...1.14.2
