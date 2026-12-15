@@ -21,8 +21,21 @@
     margin-left: auto;
 }
 
+.spbi-window .window-content,
+.spbi-window .spbi-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.spbi-window .spbi-content {
+    flex: 1;
+}
+
 #spbi-input {
-    height: 500px;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
     margin-bottom: 5px;
     resize: none;
 }

@@ -5,9 +5,8 @@
   "version": "#{VERSION}#",
   "library": "false",
   "compatibility": {
-    "minimum": "10",
-    "verified": "14",
-    "maximum": "14"
+    "minimum": "12",
+    "verified": "14"
   },
   "authors": [
     {

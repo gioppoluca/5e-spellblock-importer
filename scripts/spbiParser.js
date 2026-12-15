@@ -1,3 +1,5 @@
+import { supportsActivities, addActivities } from "./spbiActivityBuilder.mjs";
+import { parseSpellRange } from "./spbiActivityParser.mjs";
 import {
     spbiUtils
 } from "./spbiUtils.js";
@@ -228,6 +230,17 @@ export class spbiParser {
     }
 
     static async parseSpell(cleaned, selectedFolderId) {
+        if (supportsActivities(game)) {
+            // Markdown spellblocks must expose the same headers as plain text.
+            const headerLines = cleaned.split("\n");
+            headerLines[0] = headerLines[0].replace(/^#{1,6}\s+/, "").replace(/^\*+|\*+$/g, "");
+            if (headerLines[1]) headerLines[1] = headerLines[1].replace(/^[*_]+|[*_]+$/g, "");
+            for (let i = 2; i < headerLines.length; i++) {
+                if (!/^(?:[-+]\s+)?(?:\*\*|__)?(?:Casting Time|Range|Components|Duration|Classes|Available for|Source|Materials)(?:\*\*|__)?\s*:/i.test(headerLines[i])) break;
+                headerLines[i] = headerLines[i].replace(/^(?:[-+]\s+)?(?:\*\*|__)?([^:*_]+)(?:\*\*|__)?\s*:\s*(?:\*\*|__)?/, "$1: ");
+            }
+            cleaned = headerLines.join("\n");
+        }
         var lines = cleaned.split("\n"); // split all lines into array
         var spellName = lines.shift(); // read and remove first line
         var rest = lines.join("\n");
@@ -324,6 +337,9 @@ export class spbiParser {
             the_classes = classes.groups.classes.split(",").map((a_class) => a_class.trim());
         }
         rest = rest.replace(this.#classes, "");
+        if (supportsActivities(game)) {
+            addActivities(spellObj, rest, () => foundry.utils.randomID());
+        }
         console.log(rest);
 
         rest = rest.replace(this.#text, ".<br/>");
@@ -546,6 +562,14 @@ export class spbiParser {
     }
 
     static async range(rest, spellObj) {
+        if (supportsActivities(game)) {
+            const parsed = parseSpellRange(rest);
+            if (parsed) {
+                spellObj.system.range = parsed.range;
+                if (parsed.target) spellObj.system.target = parsed.target;
+                return rest.replace(parsed.match, "");
+            }
+        }
         console.log(rest)
         const rangeReg = this.#range.exec(rest);
         console.log(rangeReg);
